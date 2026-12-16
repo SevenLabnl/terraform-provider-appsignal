@@ -49,19 +49,25 @@ resource "appsignal_uptime_monitor" "homepage" {
 | `appsignal_log_metric` | turns matching log lines into metrics |
 | `appsignal_log_action_order` | the order log filters, metrics and log triggers run in |
 | `appsignal_status_page` | a public status page of the organization |
+| `appsignal_notifier` | a notifier of the organization: Slack, email, webhook, Discord, Google Chat, Microsoft Teams, Opsgenie or PagerDuty |
 
 | Data source | |
 |---|---|
 | `appsignal_organization` | organization by slug, with its push API key |
 | `appsignal_app` | app by id or by name and environment, with its notifiers |
-| `appsignal_notifier` | a notifier by name |
+| `appsignal_notifier` | a notifier attached to an app, by name |
 
 Full reference in [`docs/`](./docs).
 
 ## What the API does not allow
 
-- **Notifiers cannot be created.** Make them in the AppSignal UI (Slack needs its OAuth
-  flow there) and refer to them with the `appsignal_notifier` data source.
+- **Notifiers need an owner.** Only an organization owner's token can read or change
+  them with the `appsignal_notifier` resource; the data source works for any member.
+- **A Slack notifier cannot be created or moved to another channel.** It comes from
+  Slack's OAuth flow: make it in the AppSignal UI and import it, after which its name,
+  apps and subscriptions are managed here.
+- **Notifier secrets are never returned.** Webhook URLs, headers, API keys and routing
+  keys are left out after an import, and a change made in the UI is not detected.
 - **Apps cannot be renamed.** Changing `name` or `environment` replaces the app, and
   destroying an app deletes its data. Consider `prevent_destroy`.
 - **Triggers are immutable.** Every change to an `appsignal_trigger` archives it and
@@ -95,7 +101,9 @@ go generate ./...                   # regenerate docs/
 ```
 
 The acceptance tests create a real app named `tf-acc-*` in the organization, exercise
-every resource and data source, and delete the app again. With OpenTofu instead of
+every resource and data source, and delete the app again. The notifier tests need an
+owner's token; set `APPSIGNAL_SLACK_NOTIFIER_ID` to also test importing a Slack notifier,
+which the test leaves untouched. With OpenTofu instead of
 Terraform, also set `TF_ACC_TERRAFORM_PATH=$(which tofu)`,
 `TF_ACC_PROVIDER_HOST=registry.opentofu.org` and `TF_ACC_PROVIDER_NAMESPACE=sevenlabnl`.
 

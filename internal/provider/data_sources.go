@@ -192,8 +192,8 @@ func (d *notifierDataSource) Metadata(_ context.Context, req datasource.Metadata
 
 func (d *notifierDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "A notifier of an app, looked up by name. The AppSignal API cannot create notifiers; " +
-			"make them in the AppSignal UI and refer to them here.",
+		Description: "A notifier attached to an app, looked up by name. Any member's token can read it; " +
+			"the `appsignal_notifier` resource needs an organization owner's token.",
 		Attributes: map[string]schema.Attribute{
 			"app_id": schema.StringAttribute{Required: true},
 			"name":   schema.StringAttribute{Required: true},
