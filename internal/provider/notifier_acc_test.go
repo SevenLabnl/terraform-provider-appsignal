@@ -288,7 +288,7 @@ resource "appsignal_notifier" "test" {
   type              = "slack"
 }
 `, os.Getenv("APPSIGNAL_ORGANIZATION")),
-			ExpectError: regexp.MustCompile(`Make it in the AppSignal UI, then import it`),
+			ExpectError: regexp.MustCompile(`Make it in the AppSignal\s+UI, then import it`),
 		}},
 	})
 }
@@ -306,7 +306,14 @@ func TestAccNotifierSlackImport(t *testing.T) {
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: protoV6Factories,
 		Steps: []resource.TestStep{{
+			// An import step's own config gets no provider source added, so it names it.
 			Config: fmt.Sprintf(`
+terraform {
+  required_providers {
+    appsignal = { source = "sevenlabnl/appsignal" }
+  }
+}
+
 resource "appsignal_notifier" "test" {
   organization_slug = %q
   name              = "unused"
