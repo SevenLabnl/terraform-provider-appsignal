@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
@@ -26,7 +27,12 @@ type organizationModel struct {
 	ID         types.String `tfsdk:"id"`
 	Name       types.String `tfsdk:"name"`
 	PushAPIKey types.String `tfsdk:"push_api_key"`
+	Apps       types.List   `tfsdk:"apps"`
 }
+
+var orgAppObject = types.ObjectType{AttrTypes: map[string]attr.Type{
+	"id": types.StringType, "name": types.StringType, "environment": types.StringType,
+}}
 
 func (d *organizationDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_organization"
@@ -41,6 +47,11 @@ func (d *organizationDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 			"name": schema.StringAttribute{Computed: true},
 			"push_api_key": schema.StringAttribute{
 				Description: "Organization-wide push API key.", Computed: true, Sensitive: true,
+			},
+			"apps": schema.ListAttribute{
+				Description: "Apps of the organization the token can see, sorted by name and environment. " +
+					"Use it to attach every app whose name matches a pattern, for example to a notifier.",
+				Computed: true, ElementType: orgAppObject,
 			},
 		},
 	}
@@ -64,6 +75,24 @@ func (d *organizationDataSource) Read(ctx context.Context, req datasource.ReadRe
 	m.ID = types.StringValue(org.ID)
 	m.Name = types.StringValue(org.Name)
 	m.PushAPIKey = types.StringValue(org.PushAPIKey)
+	apps := append([]client.App(nil), org.Apps...)
+	sort.Slice(apps, func(i, j int) bool {
+		if apps[i].Name != apps[j].Name {
+			return apps[i].Name < apps[j].Name
+		}
+		return apps[i].Environment < apps[j].Environment
+	})
+	elems := make([]attr.Value, 0, len(apps))
+	for _, a := range apps {
+		obj, diags := types.ObjectValue(orgAppObject.AttrTypes, map[string]attr.Value{
+			"id": types.StringValue(a.ID), "name": types.StringValue(a.Name), "environment": types.StringValue(a.Environment),
+		})
+		resp.Diagnostics.Append(diags...)
+		elems = append(elems, obj)
+	}
+	list, diags := types.ListValue(orgAppObject, elems)
+	resp.Diagnostics.Append(diags...)
+	m.Apps = list
 	resp.Diagnostics.Append(resp.State.Set(ctx, &m)...)
 }
 

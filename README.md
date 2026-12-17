@@ -53,7 +53,7 @@ resource "appsignal_uptime_monitor" "homepage" {
 
 | Data source | |
 |---|---|
-| `appsignal_organization` | organization by slug, with its push API key |
+| `appsignal_organization` | organization by slug, with its push API key and apps |
 | `appsignal_app` | app by id or by name and environment, with its notifiers |
 | `appsignal_notifier` | a notifier attached to an app, by name |
 
