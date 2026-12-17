@@ -33,6 +33,16 @@ output "push_api_key" {
 
 ### Read-Only
 
+- `apps` (List of Object) Apps of the organization the token can see, sorted by name and environment. Use it to attach every app whose name matches a pattern, for example to a notifier. (see [below for nested schema](#nestedatt--apps))
 - `id` (String) The ID of this resource.
 - `name` (String)
 - `push_api_key` (String, Sensitive) Organization-wide push API key.
+
+<a id="nestedatt--apps"></a>
+### Nested Schema for `apps`
+
+Read-Only:
+
+- `environment` (String)
+- `id` (String)
+- `name` (String)
