@@ -3,12 +3,12 @@
 page_title: "appsignal_notifier Data Source - appsignal"
 subcategory: ""
 description: |-
-  A notifier of an app, looked up by name. The AppSignal API cannot create notifiers; make them in the AppSignal UI and refer to them here.
+  A notifier attached to an app, looked up by name. Any member's token can read it; the appsignal_notifier resource needs an organization owner's token.
 ---
 
 # appsignal_notifier (Data Source)
 
-A notifier of an app, looked up by name. The AppSignal API cannot create notifiers; make them in the AppSignal UI and refer to them here.
+A notifier attached to an app, looked up by name. Any member's token can read it; the `appsignal_notifier` resource needs an organization owner's token.
 
 ## Example Usage
 
